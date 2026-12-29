@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPO Radio 2 live</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+
+  /* Venster dat precies zo groot is als de videospeler */
+  #kader { position: fixed; overflow: hidden; background: #000; }
+
+  /* De hele livepagina, zo verschoven dat alleen de speler in het kader valt */
+  #live { position: absolute; border: 0; transform-origin: 0 0; }
+
+  #knop {
+    position: fixed; top: 16px; right: 16px; padding: 10px 16px;
+    border: 0; border-radius: 6px; background: rgba(0, 0, 0, .75); color: #fff;
+    font: 600 16px system-ui, sans-serif; cursor: pointer;
+    opacity: 0; transition: opacity .3s;
+  }
+  #knop.zichtbaar, #knop:hover, #knop:focus-visible { opacity: 1; }
+  #knop:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :fullscreen #knop { display: none; }
+</style>
+</head>
+<body>
+<div id="kader">
+  <iframe id="live" src="https://www.nporadio2.nl/live" title="Livestream NPO Radio 2"
+          scrolling="no" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          allowfullscreen></iframe>
+</div>
+<button id="knop" class="zichtbaar" type="button">Volledig scherm</button>
+
+<script>
+  // Plaats van de speler op nporadio2.nl/live bij een paginabreedte van 1280 px.
+  // Verandert NPO de indeling van de site, pas dan links en boven aan.
+  const PAGINA = { breedte: 1280, hoogte: 2400 };
+  const SPELER = { links: 40, boven: 355, breedte: 1200, hoogte: 675 };
+
+  // false = hele beeld zichtbaar, true = scherm vullen en randen afsnijden
+  const VULLEN = false;
+
+  const kader = document.getElementById('kader');
+  const live = document.getElementById('live');
+  const knop = document.getElementById('knop');
+
+  live.style.width = PAGINA.breedte + 'px';
+  live.style.height = PAGINA.hoogte + 'px';
+
+  function schaal() {
+    const x = innerWidth / SPELER.breedte;
+    const y = innerHeight / SPELER.hoogte;
+    const s = VULLEN ? Math.max(x, y) : Math.min(x, y);
+    const b = SPELER.breedte * s;
+    const h = SPELER.hoogte * s;
+    kader.style.width = b + 'px';
+    kader.style.height = h + 'px';
+    kader.style.left = (innerWidth - b) / 2 + 'px';
+    kader.style.top = (innerHeight - h) / 2 + 'px';
+    live.style.transform =
+      `translate(${-SPELER.links * s}px, ${-SPELER.boven * s}px) scale(${s})`;
+  }
+  addEventListener('resize', schaal);
+  schaal();
+
+  knop.addEventListener('click', () => {
+    document.documentElement.requestFullscreen().catch(() => {
+      knop.textContent = 'Druk op F11 voor volledig scherm';
+    });
+  });
+  setTimeout(() => knop.classList.remove('zichtbaar'), 8000);
+</script>
+</body>
+</html>
